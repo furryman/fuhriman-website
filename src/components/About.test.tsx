@@ -6,7 +6,7 @@ describe('About', () => {
   it('renders heading and biography paragraphs', () => {
     const { container } = render(<About />)
     expect(screen.getByRole('heading', { name: /About Me/i })).toBeInTheDocument()
-    expect(screen.getByText(/long way into DevOps/i)).toBeInTheDocument()
+    expect(screen.getByText(/My path into DevOps/i)).toBeInTheDocument()
     expect(screen.getByText(/MasterControl/i)).toBeInTheDocument()
     expect(screen.getByText(/CapitalROCK/i)).toBeInTheDocument()
     expect(screen.getByText(/force multipliers/i)).toBeInTheDocument()

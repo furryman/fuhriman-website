@@ -9,10 +9,12 @@ export default function About() {
           <h2>About Me</h2>
           <div className={styles.content}>
             <p>
-              I took the long way into DevOps. I led an install team at Best Buy, worked network
-              operations at Prismview and did T4 support at Vivint. In every one of those jobs I
-              watched people lose hours to slow, manual processes that broke easily, and I came away
-              wanting technology to make their work easier.
+              My path into DevOps wasn&apos;t a straight line. I led an install team at Best Buy,
+              worked network operations at Prismview and did T4 support at Vivint, and each move
+              meant learning a new part of the stack. In every one of those jobs I was close enough
+              to the work to see what slow, manual processes cost: hours lost, fixes that broke the
+              next week and people stuck working around the system instead of with it. I came away
+              convinced that technology should make their work easier, not harder.
             </p>
             <p>
               That&apos;s what pulled me into DevOps. ACD Direct was growing fast and every
