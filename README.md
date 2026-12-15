@@ -75,14 +75,14 @@ Push to `main` triggers six parallel quality-gate jobs in GitHub Actions: `lint`
 
 ### Required secrets
 
-| Secret | Purpose |
-|---|---|
-| `DOCKERHUB_USERNAME` | Docker Hub login |
-| `DOCKERHUB_TOKEN` | Docker Hub access token |
-| `GH_PAT` | GitHub PAT with `repo` scope — used to push the helm-chart bump AND by the weekly interests refresh (default `GITHUB_TOKEN` pushes don't trigger downstream workflows) |
-| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Weekly Spotify "top artists" refresh — see `docs/spotify-setup.md` |
-| `STEAM_API_KEY` / `STEAM_ID_64` | Weekly Steam "recently played" refresh |
-| `STEAM_BLOCKLIST_APPIDS` | (optional) Comma-separated appids to hide from the public list |
+| Secret                                                                  | Purpose                                                                                                                                                                |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DOCKERHUB_USERNAME`                                                    | Docker Hub login                                                                                                                                                       |
+| `DOCKERHUB_TOKEN`                                                       | Docker Hub access token                                                                                                                                                |
+| `GH_PAT`                                                                | GitHub PAT with `repo` scope — used to push the helm-chart bump AND by the weekly interests refresh (default `GITHUB_TOKEN` pushes don't trigger downstream workflows) |
+| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` / `SPOTIFY_REFRESH_TOKEN` | Weekly Spotify "top artists" refresh — see `docs/spotify-setup.md`                                                                                                     |
+| `STEAM_API_KEY` / `STEAM_ID_64`                                         | Weekly Steam "recently played" refresh                                                                                                                                 |
+| `STEAM_BLOCKLIST_APPIDS`                                                | (optional) Comma-separated appids to hide from the public list                                                                                                         |
 
 ## Related repos
 

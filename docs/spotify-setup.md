@@ -31,9 +31,9 @@ curl -X POST https://accounts.spotify.com/api/token \
 
 Repo Settings → Secrets and variables → Actions → New repository secret:
 
-| Name | Value |
-|---|---|
-| `SPOTIFY_CLIENT_ID` | from step 1 |
+| Name                    | Value       |
+| ----------------------- | ----------- |
+| `SPOTIFY_CLIENT_ID`     | from step 1 |
 | `SPOTIFY_CLIENT_SECRET` | from step 1 |
 | `SPOTIFY_REFRESH_TOKEN` | from step 2 |
 
@@ -47,9 +47,9 @@ If the Spotify step succeeds, `public/spotify-top.json` will be committed with t
 
 For the Steam side, also add:
 
-| Name | Value |
-|---|---|
+| Name            | Value                                                 |
+| --------------- | ----------------------------------------------------- |
 | `STEAM_API_KEY` | https://steamcommunity.com/dev/apikey (free, instant) |
-| `STEAM_ID_64` | your 64-bit SteamID — find it via https://steamid.io |
+| `STEAM_ID_64`   | your 64-bit SteamID — find it via https://steamid.io  |
 
 Your Steam profile (or at least Game Details privacy) must be Public for the API to return data.
