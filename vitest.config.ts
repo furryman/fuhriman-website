@@ -14,13 +14,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
     css: false,
-    server: {
-      deps: {
-        // Run R3F through Vite like the test code does, so both resolve the
-        // same `three` module (otherwise THREE warns about two instances).
-        inline: ['@react-three/fiber'],
-      },
-    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'json-summary'],
