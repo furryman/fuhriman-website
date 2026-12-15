@@ -2,7 +2,7 @@
 
 Guidance for Claude Code working in this repository.
 
-The Next.js portfolio at **https://fuhriman.org**. Deploys via GitHub Actions → Docker Hub (arm64) → `furryman/eks-helm-charts` (CI bumps the image tag) → ArgoCD → k3s on AWS Graviton. See sibling repos at the end.
+The Next.js portfolio at **https://fuhriman.org**. Deploys via GitHub Actions → Docker Hub (multi-arch) → `furryman/eks-helm-charts` (CI bumps the image tag) → ArgoCD → k3s on AWS Graviton. See sibling repos at the end.
 
 ## Commands
 
@@ -26,7 +26,7 @@ pnpm lighthouse           # Lighthouse CI against the standalone server
 
 No `.env` file is needed — the app has zero application-side environment variables. The Spotify and Steam refresh scripts require env vars but only run in the `interests-refresh` GitHub Action; locally you can leave them unset.
 
-Docker is a **multi-stage** build (Node 26 in the builder, distroless runtime). CI publishes **`linux/arm64` only**, built on GitHub's native `ubuntu-24.04-arm` runner:
+Docker is a **multi-stage** build (Node 26 in the builder, distroless runtime). CI publishes a **multi-arch** image (`linux/amd64` + `linux/arm64`), each arch built on its own native runner:
 
 ```bash
 # Local single-arch build for quick iteration
@@ -193,11 +193,13 @@ Examples: `feat(navbar): add command palette trigger`, `chore(deps): bump motion
 
 ## Deployment
 
-Push to `main` triggers `.github/workflows/build-deploy.yaml`. Six jobs run in parallel: `lint`, `typecheck`, `test` (with coverage upload), `build`, `e2e`, `lighthouse`. After all six pass, a `docker` job:
+Push to `main` triggers `.github/workflows/build-deploy.yaml`. Six jobs run in parallel: `lint`, `typecheck`, `test` (with coverage upload), `build`, `e2e`, `lighthouse`. After all six pass, the `docker` job:
 
-1. Runs on the native arm64 runner (`ubuntu-24.04-arm`) and sets up buildx. No QEMU.
-2. Builds **`linux/arm64`** and pushes to Docker Hub with tags `ga-YYYY.MM.DD-HHMM` and `latest`.
-3. Runs Trivy v0.69.3 scan (severity HIGH/CRITICAL, `--ignore-unfixed`).
+1. Runs as a two-entry matrix in parallel: `amd64` on `ubuntu-24.04`, `arm64` on `ubuntu-24.04-arm`. No QEMU.
+2. Each builds its platform with a GHA layer cache and pushes **by digest only** (no tag).
+3. Each runs a Trivy v0.69.3 scan on its digest (severity HIGH/CRITICAL, `--ignore-unfixed`) and uploads the digest as an artifact.
+
+A `manifest` job then merges both digests with `docker buildx imagetools create` into one multi-arch tag, `ga-YYYY.MM.DD-HHMM`, plus `latest`. If either build or scan fails, no tag is created.
 
 A final sequential `deploy` job:
 
@@ -205,7 +207,7 @@ A final sequential `deploy` job:
 2. Bumps the image tag in `fuhriman-chart/values.yaml` via `yq`.
 3. Commits + pushes. ArgoCD picks up the change on next reconciliation and rolls the deployment on the k3s cluster.
 
-ARM matters here: the production cluster runs on a Graviton (`t4g.medium`) node. Building amd64-only would deploy a working image to Docker Hub that can't run in production. **Don't switch the docker job back to an amd64 runner or platform.** The published image no longer runs natively on x86 hosts; build from source locally instead.
+ARM matters here: the production cluster runs on a Graviton (`t4g.medium`) node. Building amd64-only would deploy a working image to Docker Hub that can't run in production. **Don't drop the arm64 matrix entry or move it back under QEMU on an amd64 runner.**
 
 Required GitHub secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `GH_PAT` (repo scope — used for the helm-chart push AND by the `interests-refresh` workflow's checkout so its data-refresh push triggers `build-deploy`).
 
@@ -254,7 +256,7 @@ Dependency updates are managed by **Renovate** (`renovate.json5`). Updates are g
 - The 3D hero (`HeroScene.tsx`) uses `<primitive object={...} />` for line geometry because R3F v9 renames `<line>` to `<threeLine>` to avoid SVG conflicts.
 - Test files importing `@playwright/test` must be named `*.e2e.ts` (not `*.spec.ts`) so Vitest's default pattern skips them.
 - The image tag in `eks-helm-charts/fuhriman-chart/values.yaml` is written by **this repo's** CI. Don't hand-edit it from the helm-charts side; that change will be overwritten on the next push here.
-- CI builds arm64 natively on `ubuntu-24.04-arm`. Locally `docker build` produces only your host arch — fine for iteration but the cluster expects arm64.
+- CI builds each arch natively (amd64 on `ubuntu-24.04`, arm64 on `ubuntu-24.04-arm`) and merges them in the `manifest` job. Locally `docker build` produces only your host arch — fine for iteration but the cluster expects arm64.
 
 ## Reference
 

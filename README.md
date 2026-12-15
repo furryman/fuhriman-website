@@ -12,7 +12,7 @@ Live: <https://fuhriman.org>
 - **Tests**: Vitest 4 + React Testing Library + happy-dom (95% coverage gate), Playwright for smoke tests, Lighthouse CI for budgets
 - **Lint + format**: Biome 2
 - **Package manager**: pnpm (corepack-pinned)
-- **Runtime image**: multi-stage Docker build → `gcr.io/distroless/nodejs26-debian13`, arm64
+- **Runtime image**: multi-stage Docker build → `gcr.io/distroless/nodejs26-debian13`, amd64 + arm64
 - **Deploy**: GitHub Actions → Docker Hub → Helm chart update → ArgoCD → k3s on EC2
 
 ## Quick start
@@ -71,7 +71,7 @@ The builder stage runs `pnpm install --frozen-lockfile` and `pnpm build`; the ru
 
 ## CI / CD
 
-Push to `main` triggers six parallel quality-gate jobs in GitHub Actions: `lint`, `typecheck`, `test` (with coverage upload), `build`, `e2e`, `lighthouse`. After all pass, a `docker` job builds and pushes the arm64 image on a native arm64 runner (Trivy v0.69.3 CVE scan, HIGH/CRITICAL severities, `--ignore-unfixed`). A `deploy` job then bumps the image tag in [`furryman/eks-helm-charts`](https://github.com/furryman/eks-helm-charts) via `yq` and pushes; ArgoCD picks up the change and syncs the cluster.
+Push to `main` triggers six parallel quality-gate jobs in GitHub Actions: `lint`, `typecheck`, `test` (with coverage upload), `build`, `e2e`, `lighthouse`. After all pass, `docker` jobs build amd64 and arm64 in parallel on native runners and scan each digest (Trivy v0.69.3, HIGH/CRITICAL severities, `--ignore-unfixed`). A `manifest` job joins them into one multi-arch tag. A `deploy` job then bumps the image tag in [`furryman/eks-helm-charts`](https://github.com/furryman/eks-helm-charts) via `yq` and pushes; ArgoCD picks up the change and syncs the cluster.
 
 ### Required secrets
 

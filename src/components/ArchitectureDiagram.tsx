@@ -85,7 +85,7 @@ export default function ArchitectureDiagram() {
         <div className={`${styles.node} ${styles.registry}`}>
           <span className={styles.nodeIcon}>&#128230;</span>
           <span className={styles.nodeLabel}>Docker Hub</span>
-          <span className={styles.nodeSub}>arm64 image</span>
+          <span className={styles.nodeSub}>multi-arch image</span>
         </div>
         <div className={`${styles.node} ${styles.appOfApps}`}>
           <span className={styles.nodeIcon}>&#9883;</span>

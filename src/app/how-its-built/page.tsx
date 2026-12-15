@@ -17,7 +17,7 @@ const techStack = [
   {
     name: 'Docker',
     category: 'Container',
-    description: 'Multi-stage build → distroless runtime, arm64 for Graviton',
+    description: 'Multi-stage build → distroless runtime, multi-arch (amd64 + arm64)',
   },
   { name: 'k3s', category: 'Orchestration', description: 'Lightweight Kubernetes on a single EC2' },
   {
@@ -49,7 +49,7 @@ const techStack = [
   {
     name: 'GitHub Actions',
     category: 'CI/CD',
-    description: 'OIDC-authenticated builds; native arm64 image + AMI pipelines',
+    description: 'OIDC-authenticated builds; native multi-arch image + AMI pipelines',
   },
   {
     name: 'AWS SSM',
@@ -358,12 +358,12 @@ export default function HowItsBuilt() {
             <div className={styles.pipelineArrow}>→</div>
             <div className={styles.pipelineStep}>
               <div className={styles.pipelineIcon}>2</div>
-              <h4>Build &amp; Push (arm64)</h4>
+              <h4>Build &amp; Push (Multi-Arch)</h4>
               <p>
-                A multi-stage Docker build on a native arm64 runner produces a{' '}
-                <strong>linux/arm64 image</strong> → distroless runtime, with no QEMU emulation.
-                Pushed to Docker Hub with a timestamp tag (<code>ga-YYYY.MM.DD-HHMM</code>) and{' '}
-                <code>latest</code>.
+                amd64 and arm64 build in parallel, each on a native runner with no QEMU emulation. A
+                final job merges them into one <strong>multi-arch image</strong> → distroless
+                runtime. Pushed to Docker Hub with a timestamp tag (<code>ga-YYYY.MM.DD-HHMM</code>)
+                and <code>latest</code>.
               </p>
             </div>
             <div className={styles.pipelineArrow}>→</div>
@@ -408,31 +408,42 @@ jobs:
   e2e:         # playwright against built standalone
   lighthouse:  # perf >= 90, a11y >= 0.95, BP >= 95, SEO >= 95
 
-  docker:
+  docker:                                         # one job per arch, in parallel
     needs: [lint, typecheck, test, build, e2e, lighthouse]
-    runs-on: ubuntu-24.04-arm                      # native Graviton-class runner
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm } # native Graviton-class runner
+    runs-on: ${'${{ matrix.runner }}'}
     steps:
-      - uses: actions/checkout@11bd7190...           # SHA-pinned
-      - uses: pnpm/action-setup@a7487c7e...          # corepack-pinned pnpm
-      - run: echo "tag=ga-$(date +'%Y.%m.%d-%H%M')" >> $GITHUB_OUTPUT
-
+      - uses: actions/checkout@de0fac2e...           # SHA-pinned
       - uses: docker/login-action@650006c6...
       - uses: docker/setup-buildx-action@d7f5e7f5...
       - uses: docker/build-push-action@f9f3042f...
         with:
-          push: true
-          platforms: linux/arm64                     # Graviton only
-          tags: furryman/fuhriman-website:${'${{ steps.tag.outputs.tag }}'},latest
+          platforms: linux/${'${{ matrix.arch }}'}       # native build, no QEMU
+          outputs: type=image,push-by-digest=true,push=true
+          cache-from: type=gha,scope=docker-${'${{ matrix.arch }}'}
 
       # Trivy v0.69.3 (binary pinned; addresses GHSA-69fq-xp46-6x23)
-      - uses: aquasecurity/trivy-action@a9c7b0f0...  # SHA-pinned
+      - uses: aquasecurity/trivy-action@a9c7b0f0...  # scans this arch's digest
         with:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: 1
 
-  deploy:
+  manifest:
     needs: docker
+    steps:
+      - run: echo "tag=ga-$(date +'%Y.%m.%d-%H%M')" >> $GITHUB_OUTPUT
+      - run: |                                       # one tag, both arches
+          docker buildx imagetools create \
+            -t furryman/fuhriman-website:$TAG -t furryman/fuhriman-website:latest \
+            furryman/fuhriman-website@$AMD64_DIGEST furryman/fuhriman-website@$ARM64_DIGEST
+
+  deploy:
+    needs: manifest
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd7190...
@@ -552,7 +563,7 @@ jobs:
                 <li>Resource limits: 100m CPU, 128Mi memory</li>
                 <li>Liveness and readiness probes on port 3000</li>
                 <li>Rolling update strategy with health checks</li>
-                <li>arm64 image, built natively for the Graviton instance</li>
+                <li>Multi-arch image, so it runs on the Graviton instance</li>
               </ul>
             </div>
             <div className={styles.k8sResource}>
@@ -644,8 +655,8 @@ jobs:
               >
                 <h4>furryman/fuhriman-website</h4>
                 <p>
-                  Next.js 16 + React 19 source. Multi-stage Dockerfile → distroless arm64 image and
-                  a 6-job parallel GitHub Actions CI/CD pipeline.
+                  Next.js 16 + React 19 source. Multi-stage Dockerfile → distroless multi-arch image
+                  (amd64 + arm64) and a 6-job parallel GitHub Actions CI/CD pipeline.
                 </p>
                 <span className={styles.repoTag}>Next.js</span>
               </a>
