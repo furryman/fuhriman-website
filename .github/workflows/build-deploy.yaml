@@ -161,7 +161,9 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@d7f5e7f509e45cec5c76c4d5afdd7de93d0b3df5 # v4.1.0
 
-      # Push by digest only; the manifest job tags the combined image.
+      # Push by digest only; the manifest job tags the combined image. No GHA
+      # layer cache: a native build takes ~30-45s, while exporting a mode=max
+      # cache (node_modules included) took 100-200s.
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
@@ -170,8 +172,6 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           provenance: false
           outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
-          # No GHA layer cache: a native build takes ~30-45s, while exporting
-          # the cache (mode=max, incl. node_modules) took 100-200s.
 
       # Scanning each platform's digest covers both architectures. A failed
       # scan stops the manifest job, so a vulnerable build never gets a tag.

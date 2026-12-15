@@ -51,7 +51,7 @@
     "vitest": "^4.1.12"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,css,json}": [
+    "*.{ts,tsx,js,jsx,css,json,yaml,yml,md}": [
       "biome check --write --no-errors-on-unmatched"
     ]
   }
