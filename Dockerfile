@@ -6,7 +6,7 @@
 ARG PNPM_VERSION=11.1.3
 
 # ---- Stage 1: deps (install only) ----
-FROM node:26-alpine@sha256:e71ac5e964b9201072425d59d2e876359efa25dc96bb1768cb73295728d6e4ea AS deps
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS deps
 ARG PNPM_VERSION
 RUN apk add --no-cache libc6-compat && npm install -g pnpm@${PNPM_VERSION}
 WORKDIR /app
@@ -14,7 +14,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # ---- Stage 2: builder ----
-FROM node:26-alpine@sha256:e71ac5e964b9201072425d59d2e876359efa25dc96bb1768cb73295728d6e4ea AS builder
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS builder
 ARG PNPM_VERSION
 RUN npm install -g pnpm@${PNPM_VERSION}
 WORKDIR /app
@@ -24,7 +24,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm build
 
 # ---- Stage 3: runner (distroless, non-root) ----
-FROM gcr.io/distroless/nodejs26-debian13@sha256:89dcee6aec39e4c50acf16bf3669efdfb06f88c8abaf6be79d2e6385c3f6d648 AS runner
+FROM gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
