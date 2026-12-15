@@ -102,13 +102,30 @@ function ClusterMesh() {
 }
 
 export default function HeroScene() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(true)
+
+  // Only render frames while the hero is on screen
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
+      ref={containerRef}
       aria-label="K8s cluster — animated illustration"
       role="img"
       style={{ width: '100%', height: '100%', minHeight: 320 }}
     >
-      <Canvas camera={{ position: [0, 0, 6], fov: 45 }}>
+      <Canvas
+        camera={{ position: [0, 0, 6], fov: 45 }}
+        dpr={[1, 1.5]}
+        frameloop={visible ? 'always' : 'never'}
+      >
         <ClusterMesh />
       </Canvas>
     </div>

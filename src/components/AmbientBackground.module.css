@@ -14,7 +14,6 @@
 .blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
   will-change: transform;
 }
 
@@ -23,7 +22,15 @@
   height: 50vw;
   left: -10vw;
   top: -10vw;
-  background: radial-gradient(circle, rgb(240 168 104 / 28%), transparent 60%);
+  background: radial-gradient(
+    circle,
+    rgb(240 168 104 / 28.0%) 0%,
+    rgb(240 168 104 / 19.6%) 18%,
+    rgb(240 168 104 / 11.8%) 32%,
+    rgb(240 168 104 / 5.0%) 46%,
+    rgb(240 168 104 / 1.4%) 60%,
+    transparent 70%
+  );
   animation: drift1 22s ease-in-out infinite;
 }
 
@@ -32,7 +39,15 @@
   height: 60vw;
   right: -15vw;
   bottom: -15vw;
-  background: radial-gradient(circle, rgb(201 56 56 / 22%), transparent 60%);
+  background: radial-gradient(
+    circle,
+    rgb(201 56 56 / 22.0%) 0%,
+    rgb(201 56 56 / 15.4%) 18%,
+    rgb(201 56 56 / 9.2%) 32%,
+    rgb(201 56 56 / 4.0%) 46%,
+    rgb(201 56 56 / 1.1%) 60%,
+    transparent 70%
+  );
   animation: drift2 28s ease-in-out infinite;
 }
 
@@ -41,7 +56,15 @@
   height: 40vw;
   left: 40%;
   top: 20%;
-  background: radial-gradient(circle, rgb(240 168 104 / 18%), transparent 65%);
+  background: radial-gradient(
+    circle,
+    rgb(240 168 104 / 18.0%) 0%,
+    rgb(240 168 104 / 12.6%) 18%,
+    rgb(240 168 104 / 7.6%) 32%,
+    rgb(240 168 104 / 3.2%) 46%,
+    rgb(240 168 104 / 0.9%) 60%,
+    transparent 70%
+  );
   animation: drift3 18s ease-in-out infinite;
 }
 

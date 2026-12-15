@@ -14,7 +14,8 @@ export default function AmbientBackground() {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const dpr = window.devicePixelRatio || 1
+    // Cap density: a full-screen canvas at 2-3x DPR costs far more than it shows
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
     const N = 25
     const particles: { x: number; y: number; vx: number; vy: number }[] = []
     let raf = 0
