@@ -2,7 +2,7 @@
 
 Guidance for Claude Code working in this repository.
 
-The Next.js portfolio at **https://fuhriman.org**. Deploys via GitHub Actions → Docker Hub (multi-arch) → `furryman/eks-helm-charts` (CI bumps the image tag) → ArgoCD → k3s on AWS Graviton. See sibling repos at the end.
+The Next.js portfolio at **https://fuhriman.org**. Deploys via GitHub Actions → Docker Hub (arm64) → `furryman/eks-helm-charts` (CI bumps the image tag) → ArgoCD → k3s on AWS Graviton. See sibling repos at the end.
 
 ## Commands
 
@@ -26,15 +26,15 @@ pnpm lighthouse           # Lighthouse CI against the standalone server
 
 No `.env` file is needed — the app has zero application-side environment variables. The Spotify and Steam refresh scripts require env vars but only run in the `interests-refresh` GitHub Action; locally you can leave them unset.
 
-Docker is a **multi-stage, multi-arch** build (Node 26 in the builder, distroless runtime, `linux/amd64` + `linux/arm64`):
+Docker is a **multi-stage** build (Node 26 in the builder, distroless runtime). CI publishes **`linux/arm64` only**, built on GitHub's native `ubuntu-24.04-arm` runner:
 
 ```bash
 # Local single-arch build for quick iteration
 docker build -t furryman/fuhriman-website:dev .
 docker run -p 3000:3000 furryman/fuhriman-website:dev
 
-# Multi-arch reproduction of CI (rare; CI handles this on push)
-docker buildx build --platform linux/amd64,linux/arm64 \
+# arm64 reproduction of CI from an x86 machine (slow: runs under QEMU)
+docker buildx build --platform linux/arm64 \
   -t furryman/fuhriman-website:dev --load .
 ```
 
@@ -195,8 +195,8 @@ Examples: `feat(navbar): add command palette trigger`, `chore(deps): bump motion
 
 Push to `main` triggers `.github/workflows/build-deploy.yaml`. Six jobs run in parallel: `lint`, `typecheck`, `test` (with coverage upload), `build`, `e2e`, `lighthouse`. After all six pass, a `docker` job:
 
-1. Sets up QEMU + buildx (`docker/setup-qemu-action` + `docker/setup-buildx-action`).
-2. Builds **multi-arch** (`linux/amd64,linux/arm64`) and pushes to Docker Hub with tags `ga-YYYY.MM.DD-HHMM` and `latest`.
+1. Runs on the native arm64 runner (`ubuntu-24.04-arm`) and sets up buildx. No QEMU.
+2. Builds **`linux/arm64`** and pushes to Docker Hub with tags `ga-YYYY.MM.DD-HHMM` and `latest`.
 3. Runs Trivy v0.69.3 scan (severity HIGH/CRITICAL, `--ignore-unfixed`).
 
 A final sequential `deploy` job:
@@ -205,7 +205,7 @@ A final sequential `deploy` job:
 2. Bumps the image tag in `fuhriman-chart/values.yaml` via `yq`.
 3. Commits + pushes. ArgoCD picks up the change on next reconciliation and rolls the deployment on the k3s cluster.
 
-ARM matters here: the production cluster runs on a Graviton (`t4g.medium`) node. Building amd64-only would deploy a working image to Docker Hub that can't run in production. **Don't disable arm64 in the buildx step.**
+ARM matters here: the production cluster runs on a Graviton (`t4g.medium`) node. Building amd64-only would deploy a working image to Docker Hub that can't run in production. **Don't switch the docker job back to an amd64 runner or platform.** The published image no longer runs natively on x86 hosts; build from source locally instead.
 
 Required GitHub secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `GH_PAT` (repo scope — used for the helm-chart push AND by the `interests-refresh` workflow's checkout so its data-refresh push triggers `build-deploy`).
 
@@ -254,7 +254,7 @@ Dependency updates are managed by **Renovate** (`renovate.json5`). Updates are g
 - The 3D hero (`HeroScene.tsx`) uses `<primitive object={...} />` for line geometry because R3F v9 renames `<line>` to `<threeLine>` to avoid SVG conflicts.
 - Test files importing `@playwright/test` must be named `*.e2e.ts` (not `*.spec.ts`) so Vitest's default pattern skips them.
 - The image tag in `eks-helm-charts/fuhriman-chart/values.yaml` is written by **this repo's** CI. Don't hand-edit it from the helm-charts side; that change will be overwritten on the next push here.
-- Docker builds in CI are multi-arch via QEMU. Locally `docker build` produces only your host arch — fine for iteration but the cluster expects arm64.
+- CI builds arm64 natively on `ubuntu-24.04-arm`. Locally `docker build` produces only your host arch — fine for iteration but the cluster expects arm64.
 
 ## Reference
 

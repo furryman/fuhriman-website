@@ -6,7 +6,7 @@ Framework-agnostic agent guide. Use this if you're Codex, Cursor, Aider, or any 
 
 - **Stack**: Next.js 16 (App Router) · React 19 · TypeScript 6 · pnpm 11 · Biome 2 · Vitest 4 · Playwright · Lighthouse CI
 - **Visual**: warm dark theme (`#1a1818` bg, `#f0a868` amber, `#f8f4ed` cream), animated mesh + constellation background, 3D K8s hero (Three.js + R3F), ⌘K command palette (cmdk), Motion-based scroll reveals + tilt cards + magnetic buttons
-- **Deploy**: GHA → Docker Hub (amd64, distroless, Trivy v0.69.3 scan) → eks-helm-charts → ArgoCD → k3s
+- **Deploy**: GHA → Docker Hub (arm64, distroless, Trivy v0.69.3 scan) → eks-helm-charts → ArgoCD → k3s
 
 ## Repository layout
 
@@ -89,7 +89,7 @@ pnpm lighthouse           # Lighthouse CI
 
 ## Deployment
 
-Push to `main` → GHA runs 6 parallel jobs (lint/typecheck/test/build/e2e/lighthouse) → docker job builds & pushes amd64 image with Trivy scan → deploy job updates `eks-helm-charts/fuhriman-chart/values.yaml` → ArgoCD syncs to k3s.
+Push to `main` → GHA runs 6 parallel jobs (lint/typecheck/test/build/e2e/lighthouse) → docker job builds & pushes arm64 image on a native arm64 runner with Trivy scan → deploy job updates `eks-helm-charts/fuhriman-chart/values.yaml` → ArgoCD syncs to k3s.
 
 Secrets required: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `GH_PAT`, and for the Interests refresh: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`, `STEAM_API_KEY`, `STEAM_ID_64`.
 
@@ -97,6 +97,6 @@ Secrets required: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `GH_PAT`, and for the
 
 - Switching back to ESLint (ecosystem block on ESLint 10 + typescript-eslint 8)
 - Switching framework (Astro/Svelte/etc. — React stays for animation ecosystem)
-- arm64 Docker builds (deferred — QEMU emulation took >12 min in CI)
+- Building arm64 under QEMU on amd64 runners (far slower; the docker job uses the native `ubuntu-24.04-arm` runner)
 - Reintroducing Dependabot (Renovate replaced it after the react/react-dom split-PR incident)
 - Reintroducing the purple/charcoal glass-morphism theme (warm dark + amber is current)

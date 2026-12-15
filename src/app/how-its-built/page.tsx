@@ -17,7 +17,7 @@ const techStack = [
   {
     name: 'Docker',
     category: 'Container',
-    description: 'Multi-stage build → distroless runtime, multi-arch (amd64 + arm64)',
+    description: 'Multi-stage build → distroless runtime, arm64 for Graviton',
   },
   { name: 'k3s', category: 'Orchestration', description: 'Lightweight Kubernetes on a single EC2' },
   {
@@ -49,7 +49,7 @@ const techStack = [
   {
     name: 'GitHub Actions',
     category: 'CI/CD',
-    description: 'OIDC-authenticated builds; multi-arch image + AMI pipelines',
+    description: 'OIDC-authenticated builds; native arm64 image + AMI pipelines',
   },
   {
     name: 'AWS SSM',
@@ -358,10 +358,10 @@ export default function HowItsBuilt() {
             <div className={styles.pipelineArrow}>→</div>
             <div className={styles.pipelineStep}>
               <div className={styles.pipelineIcon}>2</div>
-              <h4>Build &amp; Push (Multi-Arch)</h4>
+              <h4>Build &amp; Push (arm64)</h4>
               <p>
-                Multi-stage Docker build with QEMU emulation produces a{' '}
-                <strong>multi-arch image</strong> (linux/amd64 + linux/arm64) → distroless runtime.
+                A multi-stage Docker build on a native arm64 runner produces a{' '}
+                <strong>linux/arm64 image</strong> → distroless runtime, with no QEMU emulation.
                 Pushed to Docker Hub with a timestamp tag (<code>ga-YYYY.MM.DD-HHMM</code>) and{' '}
                 <code>latest</code>.
               </p>
@@ -410,19 +410,18 @@ jobs:
 
   docker:
     needs: [lint, typecheck, test, build, e2e, lighthouse]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm                      # native Graviton-class runner
     steps:
       - uses: actions/checkout@11bd7190...           # SHA-pinned
       - uses: pnpm/action-setup@a7487c7e...          # corepack-pinned pnpm
       - run: echo "tag=ga-$(date +'%Y.%m.%d-%H%M')" >> $GITHUB_OUTPUT
 
       - uses: docker/login-action@650006c6...
-      - uses: docker/setup-qemu-action@49b3bc8e...   # arm64 emulation
       - uses: docker/setup-buildx-action@d7f5e7f5...
       - uses: docker/build-push-action@f9f3042f...
         with:
           push: true
-          platforms: linux/amd64,linux/arm64         # Multi-arch for Graviton
+          platforms: linux/arm64                     # Graviton only
           tags: furryman/fuhriman-website:${'${{ steps.tag.outputs.tag }}'},latest
 
       # Trivy v0.69.3 (binary pinned; addresses GHSA-69fq-xp46-6x23)
@@ -553,7 +552,7 @@ jobs:
                 <li>Resource limits: 100m CPU, 128Mi memory</li>
                 <li>Liveness and readiness probes on port 3000</li>
                 <li>Rolling update strategy with health checks</li>
-                <li>Multi-arch image, so it runs on the Graviton instance</li>
+                <li>arm64 image, built natively for the Graviton instance</li>
               </ul>
             </div>
             <div className={styles.k8sResource}>
@@ -645,8 +644,8 @@ jobs:
               >
                 <h4>furryman/fuhriman-website</h4>
                 <p>
-                  Next.js 16 + React 19 source. Multi-stage Dockerfile → distroless multi-arch image
-                  (amd64+arm64) and a 6-job parallel GitHub Actions CI/CD pipeline.
+                  Next.js 16 + React 19 source. Multi-stage Dockerfile → distroless arm64 image and
+                  a 6-job parallel GitHub Actions CI/CD pipeline.
                 </p>
                 <span className={styles.repoTag}>Next.js</span>
               </a>
