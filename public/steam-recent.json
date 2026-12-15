@@ -1,4 +1,13 @@
 {
-  "fetchedAt": "2026-12-07T18:22:12.223Z",
-  "games": []
+  "fetchedAt": "2026-12-15T00:24:44.740Z",
+  "games": [
+    {
+      "appid": 2694490,
+      "name": "Path of Exile 2",
+      "playtime_2weeks_min": 38,
+      "playtime_forever_min": 22354,
+      "imageUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header.jpg?t=1797031047",
+      "url": "https://store.steampowered.com/app/2694490/"
+    }
+  ]
 }
