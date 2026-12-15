@@ -9,26 +9,31 @@ export default function About() {
           <h2>About Me</h2>
           <div className={styles.content}>
             <p>
-              My path into DevOps wasn&apos;t a straight line. I led an install team at Best Buy,
-              worked network operations at Prismview and did T4 support at Vivint, and each move
-              meant learning a new part of the stack. In every one of those jobs I was close enough
-              to the work to see what slow, manual processes cost: hours lost, fixes that broke the
-              next week and people stuck working around the system instead of with it. I came away
-              convinced that technology should make their work easier, not harder.
+              My path into DevOps wasn&apos;t a straight line. I started in hands-on roles: leading
+              an install team at Best Buy, working network operations at Prismview and doing T4
+              support at Vivint. None of those jobs had DevOps in the title, but they taught me how
+              systems behave once real people depend on them, and how to stay calm and methodical
+              when something breaks. That became my foundation.
             </p>
             <p>
-              That&apos;s what pulled me into DevOps. ACD Direct was growing fast and every
-              deployment was manual, so I led the move to automated Jenkins pipelines. At
-              MasterControl I did the same work at a much larger scale, running a Kubernetes
-              platform on AWS with ArgoCD and Terraform. Both times the goal was to automate the
-              toil so engineers could spend their time on the product.
+              I found DevOps through a problem. I joined ACD Direct in IT support while the company
+              was growing fast, and every deployment was still done by hand. Releases were slow and
+              easy to get wrong, and the longer I watched, the more I wanted to fix it. I started
+              automating the process, and that work turned into my first DevOps role.
             </p>
             <p>
-              Most recently I was the only DevOps engineer at CapitalROCK, where I built the Azure
-              platform for moving a monolith off legacy Windows VMs and onto Kubernetes. We used the
-              Strangler Fig pattern, so the old and new systems ran side by side while we pulled
-              services out one at a time. I also built Backstage templates for starting new
-              services, and distributed tracing that follows a request from the UI to the database.
+              MasterControl is where I sharpened those skills. I went from fixing one company&apos;s
+              deployments to working on a platform team running Kubernetes across multiple regions
+              for a large engineering org. I learned what changes at scale: keeping Terraform
+              maintainable as it grows, letting GitOps keep a fleet of clusters in line, and
+              supporting many teams that all want to ship every week.
+            </p>
+            <p>
+              CapitalROCK was the test. As the only DevOps engineer, I built their Azure platform
+              from the ground up and led the move from a monolith to microservices, pulling services
+              out one at a time while the old system kept running. There was no team to lean on, so
+              every decision was mine to make, and the foundation I&apos;d built over the years held
+              up.
             </p>
             <p>
               I think good DevOps engineers are force multipliers, and most of that comes from how a
