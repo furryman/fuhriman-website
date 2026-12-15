@@ -424,7 +424,6 @@ jobs:
         with:
           platforms: linux/${'${{ matrix.arch }}'}       # native build, no QEMU
           outputs: type=image,push-by-digest=true,push=true
-          cache-from: type=gha,scope=docker-${'${{ matrix.arch }}'}
 
       # Trivy v0.69.3 (binary pinned; addresses GHSA-69fq-xp46-6x23)
       - uses: aquasecurity/trivy-action@a9c7b0f0...  # scans this arch's digest

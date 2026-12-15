@@ -170,8 +170,8 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           provenance: false
           outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=docker-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=docker-${{ matrix.arch }}
+          # No GHA layer cache: a native build takes ~30-45s, while exporting
+          # the cache (mode=max, incl. node_modules) took 100-200s.
 
       # Scanning each platform's digest covers both architectures. A failed
       # scan stops the manifest job, so a vulnerable build never gets a tag.

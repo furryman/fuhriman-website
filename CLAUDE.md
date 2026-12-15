@@ -196,7 +196,7 @@ Examples: `feat(navbar): add command palette trigger`, `chore(deps): bump motion
 Push to `main` triggers `.github/workflows/build-deploy.yaml`. Six jobs run in parallel: `lint`, `typecheck`, `test` (with coverage upload), `build`, `e2e`, `lighthouse`. After all six pass, the `docker` job:
 
 1. Runs as a two-entry matrix in parallel: `amd64` on `ubuntu-24.04`, `arm64` on `ubuntu-24.04-arm`. No QEMU.
-2. Each builds its platform with a GHA layer cache and pushes **by digest only** (no tag).
+2. Each builds its platform and pushes **by digest only** (no tag). No GHA layer cache: exporting it took longer than the ~30-45s native build.
 3. Each runs a Trivy v0.69.3 scan on its digest (severity HIGH/CRITICAL, `--ignore-unfixed`) and uploads the digest as an artifact.
 
 A `manifest` job then merges both digests with `docker buildx imagetools create` into one multi-arch tag, `ga-YYYY.MM.DD-HHMM`, plus `latest`. If either build or scan fails, no tag is created.
