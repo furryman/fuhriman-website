@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 import {
   AWSIcon,
+  CloudIcon,
   CodeIcon,
+  DatabaseIcon,
+  GitBranchIcon,
   GitHubActionsIcon,
   KubernetesIcon,
   PrometheusIcon,
@@ -13,33 +16,24 @@ import styles from './Skills.module.css'
 
 const skillCategories: { title: string; icon: ReactNode; skills: string[] }[] = [
   {
-    title: 'Cloud Platforms',
+    title: 'AWS',
     icon: <AWSIcon size={28} />,
-    skills: [
-      'AWS',
-      'EKS',
-      'EC2',
-      'RDS',
-      'IAM',
-      'DynamoDB',
-      'Azure',
-      'AKS',
-      'Application Gateway',
-      'ACR',
-      'SQL Managed Instance',
-      'Cosmos DB',
-      'Entra ID',
-    ],
+    skills: ['EKS', 'EC2', 'RDS', 'IAM', 'DynamoDB'],
   },
   {
-    title: 'Container & Orchestration',
+    title: 'Azure',
+    icon: <CloudIcon size={28} />,
+    skills: ['AKS', 'Application Gateway', 'ACR', 'SQL Managed Instance', 'Cosmos DB', 'Entra ID'],
+  },
+  {
+    title: 'Containers & Orchestration',
     icon: <KubernetesIcon size={28} />,
-    skills: ['Kubernetes', 'Docker', 'Helm', 'ArgoCD', 'FluxCD', 'Istio'],
+    skills: ['Kubernetes', 'Docker', 'Helm', 'Istio'],
   },
   {
-    title: 'Infrastructure as Code',
-    icon: <TerraformIcon size={28} />,
-    skills: ['Terraform', 'Terragrunt', 'Terramate', 'Atlantis'],
+    title: 'GitOps & Platform',
+    icon: <GitBranchIcon size={28} />,
+    skills: ['ArgoCD', 'FluxCD', 'Backstage'],
   },
   {
     title: 'CI/CD',
@@ -47,24 +41,24 @@ const skillCategories: { title: string; icon: ReactNode; skills: string[] }[] = 
     skills: ['GitHub Actions', 'Azure DevOps', 'Jenkins'],
   },
   {
-    title: 'Monitoring & Observability',
-    icon: <PrometheusIcon size={28} />,
-    skills: ['Prometheus', 'Grafana', 'OpenTelemetry', 'Datadog', 'Backstage'],
+    title: 'Infrastructure as Code',
+    icon: <TerraformIcon size={28} />,
+    skills: ['Terraform', 'Terragrunt', 'Terramate', 'Atlantis'],
   },
   {
-    title: 'Languages, Systems & Data',
+    title: 'Observability',
+    icon: <PrometheusIcon size={28} />,
+    skills: ['Prometheus', 'Grafana', 'OpenTelemetry', 'Datadog'],
+  },
+  {
+    title: 'Languages & Scripting',
     icon: <CodeIcon size={28} />,
-    skills: [
-      'Python',
-      'Bash',
-      'PowerShell',
-      'Go',
-      'TypeScript',
-      'Linux',
-      'Windows Server',
-      'PostgreSQL',
-      'MSSQL',
-    ],
+    skills: ['Python', 'Bash', 'PowerShell', 'Go', 'TypeScript'],
+  },
+  {
+    title: 'Systems & Databases',
+    icon: <DatabaseIcon size={28} />,
+    skills: ['Linux', 'Windows Server', 'PostgreSQL', 'MSSQL'],
   },
 ]
 

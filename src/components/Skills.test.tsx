@@ -6,12 +6,15 @@ describe('Skills', () => {
   it('renders the heading and all skill categories', () => {
     render(<Skills />)
     expect(screen.getByRole('heading', { name: /Skills & Technologies/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Cloud Platforms' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Container & Orchestration' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'AWS' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Containers & Orchestration' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Infrastructure as Code' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'CI/CD' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Monitoring & Observability' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Languages, Systems & Data' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Observability' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Languages & Scripting' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Azure' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'GitOps & Platform' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Systems & Databases' })).toBeInTheDocument()
   })
 
   it('renders the recently-added skill labels', () => {

@@ -2,8 +2,11 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
   AWSIcon,
+  CloudIcon,
   CodeIcon,
+  DatabaseIcon,
   EmailIcon,
+  GitBranchIcon,
   GitHubActionsIcon,
   GitHubIcon,
   KubernetesIcon,
@@ -22,6 +25,9 @@ const icons = [
   ['GitHubIcon', GitHubIcon],
   ['LinkedInIcon', LinkedInIcon],
   ['EmailIcon', EmailIcon],
+  ['CloudIcon', CloudIcon],
+  ['GitBranchIcon', GitBranchIcon],
+  ['DatabaseIcon', DatabaseIcon],
 ] as const
 
 describe('Icons', () => {
