@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# A newer push supersedes an older run on the same ref, so an older build
+# can never finish last and roll the chart's image tag backwards.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   REGISTRY: docker.io
   IMAGE_NAME: furryman/fuhriman-website
