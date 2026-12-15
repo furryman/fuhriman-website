@@ -34,7 +34,7 @@ const projects: Project[] = [
   {
     name: 'argocd-app-of-apps',
     description:
-      'GitOps root that wires every Helm release in the cluster. Adding a new app is one PR away.',
+      'The root ArgoCD Application that deploys every Helm release in the cluster. Adding an app takes one PR.',
     stack: ['ArgoCD', 'GitOps', 'Kubernetes'],
     url: 'https://github.com/furryman/argocd-app-of-apps',
   },

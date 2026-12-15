@@ -10,7 +10,7 @@ export default function Resume() {
           <div className={styles.card}>
             <h3 className={styles.heading}>Want the full picture?</h3>
             <p className={styles.description}>
-              Check out my resume for a complete look at my experience and technical skills.
+              The PDF has my full work history, skills and the numbers behind them.
             </p>
             <MagneticButton
               href="/resume.pdf"

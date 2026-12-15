@@ -6,7 +6,7 @@ describe('Contact', () => {
   it('renders the contact heading and intro copy', () => {
     const { container } = render(<Contact />)
     expect(screen.getByRole('heading', { name: /Get in Touch/i })).toBeInTheDocument()
-    expect(screen.getByText(/always open to discussing new opportunities/i)).toBeInTheDocument()
+    expect(screen.getByText(/open to new roles/i)).toBeInTheDocument()
     expect(container.querySelector('section#contact')).toBeInTheDocument()
   })
 

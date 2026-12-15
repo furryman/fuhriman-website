@@ -5,17 +5,17 @@ const philosophies = [
   {
     title: 'Culture Over Tools',
     description:
-      "DevOps isn't just about tools — it's about people. A culture of collaboration, open communication, and trust is essential for teams to innovate and deliver effectively.",
+      'Tools matter less than the people using them. Teams that trust each other and talk openly do better work, whatever their stack.',
   },
   {
     title: 'Automate Everything',
     description:
-      'Freeing teams from repetitive tasks reduces human error and lets them focus on delivering value — leading to higher job satisfaction and happier customers.',
+      'Automating repetitive work cuts down on human error and gives people time for the work customers actually notice. People enjoy the job more, too.',
   },
   {
     title: 'Practical AI',
     description:
-      'I embrace AI thoughtfully as a tool for augmenting human capability, not replacing human judgment.',
+      'I use AI to help people get more done, and I still want a person making the decisions.',
   },
 ]
 

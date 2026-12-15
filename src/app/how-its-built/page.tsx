@@ -9,7 +9,7 @@ import styles from './page.module.css'
 export const metadata = {
   title: 'How I Built This | Fuhriman',
   description:
-    'Technical deep-dive: a portfolio site deployed on AWS Graviton (ARM) with k3s, Gateway API via Envoy Gateway, ArgoCD GitOps, Terraform, Packer-built AMIs, and zero-trust admin via SSM Session Manager.',
+    'How this portfolio runs: k3s on an AWS Graviton (ARM) instance, Gateway API through Envoy Gateway, ArgoCD GitOps, Terraform, Packer-built AMIs and SSM-only admin access.',
 }
 
 const techStack = [
@@ -59,12 +59,12 @@ const techStack = [
   {
     name: 'AWS Graviton',
     category: 'Compute',
-    description: 't4g.medium (ARM) — ~20% cheaper than equivalent x86',
+    description: 't4g.medium (ARM), about 20% cheaper than the equivalent x86',
   },
   {
     name: 'AWS DLM',
     category: 'Backups',
-    description: 'Native EBS snapshot lifecycle — monthly × 3 retention',
+    description: 'Native EBS snapshot lifecycle: monthly, keeps the last 3',
   },
   {
     name: 'Route53',
@@ -88,7 +88,7 @@ export default function HowItsBuilt() {
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.subtitle}>
-            A technical deep-dive into the infrastructure and CI/CD pipeline powering this portfolio
+            The infrastructure and CI/CD pipeline that run this site, and why I set them up this way
           </p>
         </ScrollReveal>
       </header>
@@ -100,11 +100,10 @@ export default function HowItsBuilt() {
         <ScrollReveal>
           <ArchitectureDiagram />
           <p className={styles.architectureNote}>
-            <strong>Cost-Optimized Design:</strong> A single t4g.medium EC2 (ARM Graviton, 4GB RAM,
-            ~$24/mo) runs k3s instead of managed EKS. Plus an Elastic IP, Route53 zone, S3 state
-            backend, monthly EBS snapshots, and Packer-baked AMI storage. Total:{' '}
-            <strong>~$31/mo</strong>, well under the $40/mo budget alert and ~60% cheaper than EKS
-            at this scale.
+            k3s runs on a single t4g.medium EC2 instance (ARM Graviton, 4GB RAM, ~$24/mo) instead of
+            managed EKS. Add an Elastic IP, a Route53 zone, the S3 state backend, monthly EBS
+            snapshots and AMI storage, and the total comes to <strong>~$31/mo</strong>. That&apos;s
+            under the $40/mo budget alert and about 60% cheaper than EKS at this scale.
           </p>
         </ScrollReveal>
       </section>
@@ -132,7 +131,7 @@ export default function HowItsBuilt() {
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.sectionIntro}>
-            The entire AWS infrastructure is defined in Terraform, organized into reusable modules:
+            All of the AWS infrastructure is in Terraform, split into reusable modules:
           </p>
           <div className={styles.codeBlock}>
             <div className={styles.codeHeader}>terraform/</div>
@@ -162,8 +161,8 @@ export default function HowItsBuilt() {
             <div className={styles.highlight}>
               <h4>VPC Module</h4>
               <p>
-                Simple VPC (10.0.0.0/16) with a single public subnet in one AZ. No NAT Gateway
-                needed — everything runs in the public subnet.
+                A VPC (10.0.0.0/16) with one public subnet in one AZ. Everything runs in that
+                subnet, so there&apos;s no NAT Gateway to pay for.
               </p>
             </div>
             <div className={styles.highlight}>
@@ -179,9 +178,9 @@ export default function HowItsBuilt() {
             <div className={styles.highlight}>
               <h4>DNS Module</h4>
               <p>
-                A single Route53 public hosted zone for fuhriman.org. Squarespace is the registrar
-                only — NS records delegate to Route53. ExternalDNS in-cluster manages records
-                automatically based on HTTPRoute hostnames.
+                A single Route53 public hosted zone for fuhriman.org. Squarespace is only the
+                registrar, and its NS records delegate to Route53. ExternalDNS runs in the cluster
+                and creates records from HTTPRoute hostnames.
               </p>
             </div>
           </div>
@@ -194,8 +193,8 @@ export default function HowItsBuilt() {
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.sectionIntro}>
-            There&apos;s no SSH server reachable from the internet. There&apos;s no public
-            kube-apiserver. Admin happens entirely through AWS Systems Manager Session Manager.
+            Nothing on the instance accepts SSH or Kubernetes API traffic from the internet. All
+            admin access goes through AWS Systems Manager Session Manager.
           </p>
         </ScrollReveal>
         <ScrollReveal stagger>
@@ -210,8 +209,8 @@ export default function HowItsBuilt() {
             <div className={styles.highlight}>
               <h4>Interactive Shell</h4>
               <p>
-                <code>aws ssm start-session --target $INSTANCE_ID</code>. IAM-authenticated,
-                CloudTrail-audited. The EC2 instance role has{' '}
+                <code>aws ssm start-session --target $INSTANCE_ID</code>. Sessions are authenticated
+                with IAM and logged in CloudTrail. The EC2 instance role has{' '}
                 <code>AmazonSSMManagedInstanceCore</code> attached.
               </p>
             </div>
@@ -220,15 +219,16 @@ export default function HowItsBuilt() {
               <p>
                 <code>start-session --document-name AWS-StartPortForwardingSession</code> forwards{' '}
                 <code>localhost:6443</code> over SSM to the in-cluster API server. Local kubectl
-                then runs against a kubeconfig that points at localhost. No public k8s API needed.
+                then runs against a kubeconfig that points at localhost, so the Kubernetes API never
+                needs a public port.
               </p>
             </div>
             <div className={styles.highlight}>
               <h4>IMDSv2 Enforced</h4>
               <p>
                 Instance metadata requires <code>http_tokens=required</code> with
-                <code>http_put_response_hop_limit=2</code>. Defeats SSRF-style attacks that could
-                otherwise reach IMDS via a compromised pod.
+                <code>http_put_response_hop_limit=2</code>. Requiring tokens blocks SSRF-style
+                attacks from reaching IMDS through a compromised pod.
               </p>
             </div>
           </div>
@@ -241,11 +241,11 @@ export default function HowItsBuilt() {
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.sectionIntro}>
-            The cluster doesn&apos;t use <code>Ingress</code> resources at all. Routing is handled
-            by the Kubernetes <strong>Gateway API</strong> (GA since 1.29) implemented by Envoy
-            Gateway. ExternalDNS reads HTTPRoute resources and publishes Route53 records
-            automatically; cert-manager issues Let&apos;s Encrypt certs via the{' '}
-            <code>gatewayHTTPRoute</code> HTTP-01 solver.
+            The cluster has no <code>Ingress</code> resources. Envoy Gateway implements the
+            Kubernetes <strong>Gateway API</strong> (GA since 1.29) and handles all routing.
+            ExternalDNS reads HTTPRoute resources and publishes Route53 records automatically;
+            cert-manager issues Let&apos;s Encrypt certs via the <code>gatewayHTTPRoute</code>{' '}
+            HTTP-01 solver.
           </p>
         </ScrollReveal>
         <ScrollReveal stagger>
@@ -280,10 +280,10 @@ export default function HowItsBuilt() {
               <h4>klipper-lb + EIP Override</h4>
               <p>
                 k3s ships <code>klipper-lb</code> as its default Service LoadBalancer, which
-                advertises the node&apos;s <em>private</em> IP — not what we want ExternalDNS
-                publishing to Route53. The fix is one annotation on the Gateway:{' '}
+                advertises the node&apos;s <em>private</em> IP, and ExternalDNS would publish that
+                to Route53. One annotation on the Gateway fixes it:{' '}
                 <code>external-dns.alpha.kubernetes.io/target: 52.37.95.130</code> (the Elastic IP).
-                One line, no extra LoadBalancer controller.
+                That saves installing a separate LoadBalancer controller.
               </p>
             </div>
           </div>
@@ -318,8 +318,7 @@ export default function HowItsBuilt() {
                 <h4>Sync Waves</h4>
                 <p>
                   cert-manager (-2) installs first (it owns the cert CRDs). envoy-gateway (-1)
-                  follows. external-dns + fuhriman-website (0) deploy together. Wave numbers
-                  guarantee dependency order.
+                  follows. external-dns + fuhriman-website (0) deploy together.
                 </p>
               </div>
             </div>
@@ -343,8 +342,7 @@ export default function HowItsBuilt() {
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.sectionIntro}>
-            Every push to <code>main</code> triggers a fully automated build and deployment
-            pipeline:
+            Every push to <code>main</code> runs this pipeline:
           </p>
         </ScrollReveal>
         <ScrollReveal stagger>
@@ -497,40 +495,40 @@ jobs:
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.sectionIntro}>
-            A single-node portfolio cluster doesn&apos;t need everything a production fleet does.
-            Two deliberate calls: keep backups cheap and visible, and don&apos;t pay for
-            observability that nothing acts on.
+            A single-node portfolio cluster doesn&apos;t need everything a production fleet does, so
+            I made two calls: keep backups cheap and visible, and skip observability nobody would
+            act on.
           </p>
         </ScrollReveal>
         <ScrollReveal stagger>
           <div className={styles.highlights}>
             <div className={styles.highlight}>
-              <h4>AWS DLM — Monthly × 3 EBS Snapshots</h4>
+              <h4>AWS DLM: Monthly EBS Snapshots, Keep 3</h4>
               <p>
-                <code>aws_dlm_lifecycle_policy</code> (Data Lifecycle Manager, native AWS — no
-                third-party scheduler) takes a snapshot of the root EBS volume on the 1st of each
-                month at 04:00 UTC and retains the 3 most recent. Cost: pennies per month. Recovery
-                time: a few minutes to launch a new instance from a chosen snapshot. DLM was picked
-                over AWS Backup for cost (DLM has no per-protected-resource pricing) and over
-                Velero/restic for simplicity (no in-cluster moving parts).
+                <code>aws_dlm_lifecycle_policy</code> (Data Lifecycle Manager, built into AWS)
+                snapshots the root EBS volume on the 1st of each month at 04:00 UTC and keeps the 3
+                most recent. It costs pennies a month, and recovery means launching a new instance
+                from a snapshot, which takes a few minutes. I chose DLM over AWS Backup because it
+                has no per-resource pricing, and over Velero/restic because it adds nothing to the
+                cluster.
               </p>
             </div>
             <div className={styles.highlight}>
               <h4>$40/mo Budget Alert</h4>
               <p>
                 An AWS Budget watches actual spend against the cost model (~$31/mo target, $40/mo
-                alert). If anything regresses — orphaned EIPs, runaway DLM snapshots, an
-                instance-type drift — email lands before the AWS bill does.
+                alert). If something drives the cost up, like an orphaned EIP, runaway snapshots or
+                a changed instance type, I get an email before the bill arrives.
               </p>
             </div>
             <div className={styles.highlight}>
               <h4>No Prometheus (by choice)</h4>
               <p>
-                A Prometheus + Grafana stack would add ~512 MiB of memory pressure to a 4 GB node
-                and would never be acted on for a portfolio site. Chart values disable Prometheus
-                metric emitters across envoy-gateway and external-dns. If something genuinely
-                breaks, <code>kubectl logs</code> and CloudWatch Container Insights for the
-                ec2-level signals are enough. This is a deliberate tradeoff, not negligence.
+                A Prometheus and Grafana stack would add about 512 MiB of memory pressure on a 4 GB
+                node, and nobody would act on its alerts for a portfolio site. The chart values turn
+                off Prometheus metrics in envoy-gateway and external-dns. When something breaks,{' '}
+                <code>kubectl logs</code> and CloudWatch Container Insights for instance-level
+                signals are enough.
               </p>
             </div>
           </div>
@@ -543,7 +541,7 @@ jobs:
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.sectionIntro}>
-            The website runs as a Deployment with associated Service and HTTPRoute resources:
+            The website runs as a Deployment, a Service and an HTTPRoute:
           </p>
         </ScrollReveal>
         <ScrollReveal stagger>
@@ -555,7 +553,7 @@ jobs:
                 <li>Resource limits: 100m CPU, 128Mi memory</li>
                 <li>Liveness and readiness probes on port 3000</li>
                 <li>Rolling update strategy with health checks</li>
-                <li>Multi-arch image — runs on the Graviton instance</li>
+                <li>Multi-arch image, so it runs on the Graviton instance</li>
               </ul>
             </div>
             <div className={styles.k8sResource}>
@@ -590,7 +588,7 @@ jobs:
         </ScrollReveal>
         <ScrollReveal>
           <p className={styles.sectionIntro}>
-            The project is organized across 4 repositories following separation of concerns:
+            The project is split across 4 repositories, one per layer:
           </p>
         </ScrollReveal>
         <ScrollReveal stagger>
@@ -619,7 +617,8 @@ jobs:
                 <h4>furryman/eks-helm-charts</h4>
                 <p>
                   Helm charts for cert-manager, Envoy Gateway (Gateway API), ExternalDNS, and the
-                  fuhriman-website deployment. Repo name is vestigial — target is k3s, not EKS.
+                  fuhriman-website deployment. The name is left over from an earlier EKS setup; the
+                  charts now target k3s.
                 </p>
                 <span className={styles.repoTag}>Helm</span>
               </a>
@@ -658,24 +657,24 @@ jobs:
 
       <section className={styles.section}>
         <ScrollReveal>
-          <h2>Key DevOps Principles</h2>
+          <h2>DevOps Principles</h2>
         </ScrollReveal>
         <ScrollReveal stagger>
           <div className={styles.principles}>
             <div className={styles.principle}>
               <h4>Infrastructure as Code</h4>
               <p>
-                All infrastructure is version-controlled in Terraform, enabling reproducible
-                deployments and peer review of changes. Variables have <code>validation</code>{' '}
+                All infrastructure is version-controlled in Terraform, so deployments are
+                reproducible and every change gets reviewed. Variables have <code>validation</code>{' '}
                 blocks; providers are pinned with <code>~&gt;</code> constraints.
               </p>
             </div>
             <div className={styles.principle}>
               <h4>GitOps</h4>
               <p>
-                Git is the single source of truth. All changes flow through commits, providing audit
-                trails and rollback capabilities. ArgoCD&apos;s self-heal reverts manual cluster
-                edits automatically.
+                Git is the single source of truth. Every change is a commit, which gives an audit
+                trail and an easy rollback. ArgoCD&apos;s self-heal reverts manual edits to the
+                cluster.
               </p>
             </div>
             <div className={styles.principle}>
@@ -698,7 +697,7 @@ jobs:
               <p>
                 k3s on a single t4g.medium (ARM Graviton) keeps the bill at ~$31/mo vs ~$80+ for
                 managed EKS at equivalent scale. ARM saves ~20% over x86 at the same memory tier
-                with no observable performance loss for this workload.
+                with no performance difference I can see for this workload.
               </p>
             </div>
             <div className={styles.principle}>

@@ -9,8 +9,8 @@ export default function Contact() {
         <ScrollReveal>
           <h2>Get in Touch</h2>
           <p className={styles.intro}>
-            I&apos;m always open to discussing new opportunities, interesting projects, or just
-            chatting about DevOps and cloud technologies.
+            I&apos;m open to new roles and always happy to talk shop about DevOps and cloud
+            infrastructure.
           </p>
           <div className={styles.links}>
             <a href="mailto:adamdfuhriman@gmail.com" className={styles.link}>
