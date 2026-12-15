@@ -86,7 +86,7 @@ Switched from npm for:
 - **Content-addressable store**: faster installs across CI cache resets.
 - **packageManager pinning**: corepack picks up the exact pnpm version from `package.json`, removing "works on my machine" variance.
 
-pnpm 11.1.3 is the pinned version. `pnpm-workspace.yaml` carries `onlyBuiltDependencies` + `allowBuilds` entries for `sharp` and `unrs-resolver` because pnpm 11 no longer auto-runs install scripts and `--frozen-lockfile` would otherwise prompt in CI.
+pnpm 11.29.1 is the pinned version. `pnpm-workspace.yaml` carries `onlyBuiltDependencies` + `allowBuilds` entries for `sharp` and `unrs-resolver` because pnpm 11 no longer auto-runs install scripts and `--frozen-lockfile` would otherwise prompt in CI.
 
 Bun was considered and rejected — it's still maturing on the Next.js ESM/build path and the gain over pnpm doesn't justify the risk on a deployed portfolio.
 

@@ -3,7 +3,7 @@
 
 # node 25+ no longer bundles corepack; install pnpm directly via npm at the version
 # pinned in package.json's `packageManager` field.
-ARG PNPM_VERSION=11.1.3
+ARG PNPM_VERSION=11.29.1
 
 # ---- Stage 1: deps (install only) ----
 FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS deps
