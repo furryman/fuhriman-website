@@ -29,11 +29,11 @@ export default function About() {
               supporting many teams that all want to ship every week.
             </p>
             <p>
-              CapitalROCK was the test. As the only DevOps engineer, I built their Azure platform
-              from the ground up and led the move from a monolith to microservices, pulling services
-              out one at a time while the old system kept running. There was no team to lean on, so
-              every decision was mine to make, and the foundation I&apos;d built over the years held
-              up.
+              CapitalROCK was the test. I built their Azure platform from the ground up and led the
+              move from a monolith to microservices, pulling services out one at a time while the
+              old system kept running. I also gave developers templates for starting new services
+              and tracing that follows a request from the UI to the database. It was the project
+              where everything I&apos;d learned came together.
             </p>
             <p>
               I think good DevOps engineers are force multipliers, and most of that comes from how a
