@@ -11,12 +11,15 @@ describe('Skills', () => {
     expect(screen.getByRole('heading', { name: 'Infrastructure as Code' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'CI/CD' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Monitoring & Observability' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Languages & Scripting' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Languages, Systems & Data' })).toBeInTheDocument()
   })
 
   it('renders the recently-added skill labels', () => {
     render(<Skills />)
     expect(screen.getByText('Azure')).toBeInTheDocument()
+    expect(screen.getByText('Entra ID')).toBeInTheDocument()
+    expect(screen.getByText('Linux')).toBeInTheDocument()
+    expect(screen.queryByText('CloudFormation')).not.toBeInTheDocument()
     expect(screen.getByText('Istio')).toBeInTheDocument()
     expect(screen.getByText('OpenTelemetry')).toBeInTheDocument()
     expect(screen.getByText('Terramate')).toBeInTheDocument()

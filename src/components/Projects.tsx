@@ -20,15 +20,15 @@ const projects: Project[] = [
   {
     name: 'eks-helm-charts',
     description:
-      'Helm chart library managing every service I deploy. ArgoCD reads from this repo; bumps land here automatically from app pipelines.',
+      'Helm charts for cert-manager, Envoy Gateway, ExternalDNS and this site. ArgoCD reads from this repo; image bumps land here automatically from app pipelines.',
     stack: ['Helm', 'Kubernetes', 'ArgoCD', 'GitOps'],
     url: 'https://github.com/furryman/eks-helm-charts',
   },
   {
     name: 'terraform',
     description:
-      'Cloud infrastructure as code — AWS networking, IAM, EKS bootstrapping, and a few side projects. Modular and opinionated.',
-    stack: ['Terraform', 'AWS', 'IaC'],
+      'AWS infrastructure for this site: VPC, Route53, IAM with GitHub Actions OIDC, and a Packer-built Graviton EC2 instance running k3s.',
+    stack: ['Terraform', 'AWS', 'Packer', 'k3s'],
     url: 'https://github.com/furryman/terraform',
   },
   {

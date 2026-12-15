@@ -20,7 +20,7 @@ const sourceSans = Source_Sans_3({
 export const metadata: Metadata = {
   title: 'Adam Fuhriman | DevOps Engineer',
   description:
-    'Portfolio website showcasing 5 years of DevOps experience with Kubernetes, AWS, Terraform, and CI/CD pipelines.',
+    'Portfolio website showcasing 6+ years of DevOps experience with Kubernetes, AWS, Terraform, and CI/CD pipelines.',
   icons: {
     icon: '/favicon.svg',
   },

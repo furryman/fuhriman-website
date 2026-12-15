@@ -16,9 +16,9 @@ export default function Hero() {
           <h1 className={`${styles.name} gradient-text`}>Adam Fuhriman</h1>
           <h2 className={styles.tagline}>From code to cloud, automated.</h2>
           <p className={styles.description}>
-            With 5 years in the DevOps space, I believe the best infrastructure is the kind you
-            never have to think about. I build the automation, platforms, and observability that
-            make that possible.
+            With 6+ years in DevOps, I believe the best infrastructure is the kind you never have to
+            think about. I build the automation, platforms, and observability that make that
+            possible.
           </p>
           <div className={styles.cta}>
             <MagneticButton href="#contact" className="btn">

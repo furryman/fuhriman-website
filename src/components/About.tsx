@@ -25,6 +25,14 @@ export default function About() {
               that actually matters.
             </p>
             <p>
+              Most recently at CapitalROCK, I was the sole DevOps engineer and built the Azure
+              platform that moved a monolith off legacy Windows VMs and onto Kubernetes. We used the
+              Strangler Fig pattern so the old and new systems ran side by side while we broke the
+              monolith apart one service at a time. Along the way I gave developers Backstage
+              templates for starting new services and distributed tracing that follows a request
+              from the UI to the database.
+            </p>
+            <p>
               Today, I believe the best DevOps engineers are force multipliers. Not because of the
               tools they wield, but because of the culture they help build. Collaboration, trust,
               and continuous improvement aren&apos;t buzzwords to me; they&apos;re the foundation of

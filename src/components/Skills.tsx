@@ -15,7 +15,21 @@ const skillCategories: { title: string; icon: ReactNode; skills: string[] }[] = 
   {
     title: 'Cloud Platforms',
     icon: <AWSIcon size={28} />,
-    skills: ['AWS', 'Azure'],
+    skills: [
+      'AWS',
+      'EKS',
+      'EC2',
+      'RDS',
+      'IAM',
+      'DynamoDB',
+      'Azure',
+      'AKS',
+      'Application Gateway',
+      'ACR',
+      'SQL Managed Instance',
+      'Cosmos DB',
+      'Entra ID',
+    ],
   },
   {
     title: 'Container & Orchestration',
@@ -25,7 +39,7 @@ const skillCategories: { title: string; icon: ReactNode; skills: string[] }[] = 
   {
     title: 'Infrastructure as Code',
     icon: <TerraformIcon size={28} />,
-    skills: ['Terraform', 'Terragrunt', 'Terramate', 'CloudFormation'],
+    skills: ['Terraform', 'Terragrunt', 'Terramate', 'Atlantis'],
   },
   {
     title: 'CI/CD',
@@ -38,9 +52,19 @@ const skillCategories: { title: string; icon: ReactNode; skills: string[] }[] = 
     skills: ['Prometheus', 'Grafana', 'OpenTelemetry', 'Datadog', 'Backstage'],
   },
   {
-    title: 'Languages & Scripting',
+    title: 'Languages, Systems & Data',
     icon: <CodeIcon size={28} />,
-    skills: ['Python', 'Bash', 'Go', 'TypeScript'],
+    skills: [
+      'Python',
+      'Bash',
+      'PowerShell',
+      'Go',
+      'TypeScript',
+      'Linux',
+      'Windows Server',
+      'PostgreSQL',
+      'MSSQL',
+    ],
   },
 ]
 
